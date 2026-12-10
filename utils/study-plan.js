@@ -459,13 +459,21 @@ function rolloverSession(session, state, settings, now = Date.now()) {
   return true;
 }
 
+function extraStartingCount(state, settings, day, task) {
+  const daily = state.daily[day] || {};
+  const recorded = daily.completedAt
+    ? Math.max(daily.newDone || 0, (task || metrics.summary(state, null, day)).newSeen)
+    : Math.max(daily.newGoal || 0, daily.newDone || 0);
+  return Math.max(settings.dailyNewCount || 50, recorded);
+}
+
 function buildExtraSession(state, settings, requested, now) {
   const time = now || Date.now();
   const today = dayKey(time);
   const daily = state.daily[today] || {};
   const base = settings.dailyNewCount || 50;
   const maximum = settings.dailyMaxNewCount || 100;
-  const currentGoal = Math.max(base, daily.newGoal || daily.newDone || 0);
+  const currentGoal = extraStartingCount(state, settings, today);
   const amount = Math.max(0, Math.min(Number(requested) || 0, maximum - currentGoal));
   if (!amount) return null;
   const unseen = summarize(state, settings, time).unseen.slice(0, amount);
@@ -516,7 +524,7 @@ function progressStats(state) {
 
 module.exports = {
   examCoverageDue,
-  buildExtraSession,
+  buildExtraSession, extraStartingCount,
   buildSession,
   prepareSession,
   repairSessionPlan,

@@ -23,6 +23,7 @@ function entry(beginStudy, seed = {}) {
   const store = { getState: () => clone(state), getSession: () => clone(session),
     getSettings: () => ({ dailyReviewLimit: 100, dailyNewCount: 50 }),
     saveSession(value) { if (calls.failSave) throw Error('storage write failed'); session = clone(value); calls.saved++; },
+    saveAnswer(value, task) { state = clone(value); session = clone(task); calls.saved++; },
     saveState(value) { state = clone(value); },
   };
   const cloud = { beginStudy() { calls.handoffs++; return beginStudy(); } };
@@ -40,7 +41,7 @@ function entry(beginStudy, seed = {}) {
     calls.navigation.push(options.url);
     if (calls.failOpen) options.fail({ errMsg: 'navigateTo:fail' }); else options.success();
   } };
-  vm.runInNewContext(source('pages/today/index.js'), { Page: definition => { page = definition; }, require: requirePage, wx, Date: ClockDate, console: { warn() {} } });
+  vm.runInNewContext(source('pages/today/index.js'), { Page: definition => { page = definition; }, require: requirePage, wx, setTimeout, Date: ClockDate, console: { warn() {} } });
   page.setData = patch => Object.assign(page.data, patch);
   return { page, calls, store };
 }
@@ -68,6 +69,16 @@ async function main() {
 
   // A device may start a new day with only yesterday's synced records.
   const yesterday = '2026-11-04', today = '2026-11-05';
+  const extra = entry(() => Promise.resolve(true), {state: {cards: {}, recentReviews: [], weakBook: {},
+    daily: { [today]: { completedAt: now, newGoal: 100, newDone: 75 } } }});
+  const tap = {currentTarget: {dataset: {amount: 25}}};
+  await Promise.all([extra.page.addExtraStudy(tap), extra.page.addExtraStudy(tap), extra.page.addExtraStudy(tap)]);
+  assert.equal(extra.calls.handoffs, 1);
+  assert.equal(extra.calls.saved, 1);
+  assert.equal(extra.calls.navigation.length, 1);
+  assert.equal(extra.store.getSession().queue.length, 25);
+  await extra.page.addExtraStudy(tap);
+  assert.equal(extra.calls.saved, 1, 'reopening a pending batch must reuse it');
   const word = require('../utils/words').getWords()[0];
   const prior = { wordId: word.id, phase: 'review', day: yesterday, at: now - 86400000, grade: 'hard' };
   const priorDay = { dueDone: 1, time: { segments: { review: { start: prior.at, end: prior.at + 45000, phase: 'review' } } } };

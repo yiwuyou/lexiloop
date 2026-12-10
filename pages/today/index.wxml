@@ -56,8 +56,8 @@
       </view>
       <text class="done-note">{{initialLabel}}：{{initialTime}} · {{task.legacy ? '旧版完成明细不完整，保留原完成记录' : '旧词 ' + task.reviewPassed + ' 词、新词 ' + task.newPassed + ' 词均已完成'}}</text>
       <view class="extra-actions" wx:if="{{canAdd25 || canAdd50}}">
-        <button class="secondary-button" wx:if="{{canAdd25}}" data-amount="25" bindtap="addExtraStudy">再学 25 词</button>
-        <button class="secondary-button" wx:if="{{canAdd50}}" data-amount="50" bindtap="addExtraStudy">再学 50 词</button>
+        <button class="secondary-button" wx:if="{{canAdd25}}" data-amount="25" loading="{{extraBusy}}" disabled="{{extraBusy}}" bindtap="addExtraStudy">再学 25 词</button>
+        <button class="secondary-button" wx:if="{{canAdd50}}" data-amount="50" loading="{{extraBusy}}" disabled="{{extraBusy}}" bindtap="addExtraStudy">再学 50 词</button>
       </view>
       <text class="extra-limit" wx:if="{{canAdd25 || canAdd50}}">每日最多 100 个新词；到期复习仍优先</text>
     </view>

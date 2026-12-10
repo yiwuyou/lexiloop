@@ -313,6 +313,8 @@ function testExtraPlan() {
     state.cards[item.wordId] = scheduler.review(null, 'good', now);
   });
   state.daily['2026-09-05'] = { newGoal: 75, newDone: 75, extraNew: 25, completedAt: now };
+  // A stale reservation from repeated taps must not consume an unstudied batch.
+  state.daily['2026-09-05'].newGoal = 100;
   const secondExtra = studyPlan.buildExtraSession(state, settings, 50, now);
   assert.strictEqual(secondExtra.newGoal, 100, 'daily maximum must cap the second extra batch');
   assert.strictEqual(secondExtra.queue.filter((item) => item.phase === 'new').length, 25);

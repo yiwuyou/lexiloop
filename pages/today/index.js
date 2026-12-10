@@ -130,8 +130,7 @@ Page({
       ? Math.max(todayReviewDone, session.dueGoal || 0)
       : Math.max(todayReviewDone, (summary && summary.dueGoal) || todayReviewDone + stats.scheduledDue.length);
     const nextWord = stats.unseen[0];
-    const todayNew = summary ? (summary.newGoal || summary.newDone || 0) : 0;
-    const remainingCapacity = Math.max(0, (settings.dailyMaxNewCount || 100) - Math.max(settings.dailyNewCount, todayNew));
+    const remainingCapacity = (settings.dailyMaxNewCount || 100) - plan.extraStartingCount(state, settings, dates.dayKey(now), task);
     const completed = Boolean(summary && summary.completedAt && !stats.scheduledDue.length
       && !(isTodaySession && session.index < session.queue.length));
     this.setData({
@@ -253,26 +252,32 @@ Page({
   },
 
   async addExtraStudy(event) {
-    try { await require('../../utils/scheduler').prepare(); } catch (error) { wx.showToast({ title: '复习算法准备失败，联网后重试', icon: 'none' }); return; }
-    if (!(await cloudSync.beginStudy())) return;
+    if (this.startingStudy) return;
+    this.startingStudy = true;
     const amount = Number(event.currentTarget.dataset.amount) || 25;
-    const now = Date.now();
-    const state = store.getState();
-    const settings = store.getSettings();
-    const session = plan.buildExtraSession(state, settings, amount, now);
-    if (!session || !session.queue.length) {
-      wx.showToast({ title: '今天已达到上限', icon: 'none' });
-      return;
+    this.setData({ extraBusy: true });
+    try {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      await scheduler.prepare();
+      if (!(await cloudSync.beginStudy())) return;
+      const now = Date.now(), day = dates.dayKey(now);
+      const existing = store.getSession();
+      if (!(existing && existing.day === day && existing.index < existing.queue.length)) {
+        const state = store.getState();
+        if (!state.daily[day] || !state.daily[day].completedAt) { this.refresh(); return; }
+        const session = plan.buildExtraSession(state, store.getSettings(), amount, now);
+        if (!session) { this.refresh(); return; }
+        Object.assign(state.daily[day], { completedAt: 0, extraNew: session.extraNew, newGoal: session.newGoal });
+        metrics.commit(state, session, now);
+        store.saveAnswer(state, session, []);
+      }
+      await new Promise((resolve, reject) => wx.navigateTo({ url: '/pages/study/index', success: resolve, fail: reject }));
+    } catch (error) {
+      this.refresh();
+      wx.showToast({ title: '加学未能打开，请重试', icon: 'none' });
+    } finally {
+      this.startingStudy = false;
+      this.setData({ extraBusy: false });
     }
-    const previous = state.daily[session.day] || {};
-    state.daily[session.day] = Object.assign({}, previous, {
-      completedAt: 0,
-      extraNew: session.extraNew,
-      newGoal: session.newGoal,
-    });
-    metrics.commit(state, session, now);
-    store.saveState(state);
-    store.saveSession(session);
-    wx.navigateTo({ url: '/pages/study/index' });
   },
 });
