@@ -118,9 +118,10 @@ Page({
     const stats = plan.summarize(state, settings, now);
     const progress = plan.progressStats(state);
     const summary = store.getTodaySummary(state, now);
-    const task = metrics.summary(state, session, dates.dayKey(now), stats);
+    const overnightExtra = session && session.day !== dates.dayKey(now) && plan.unfinishedExtra(session);
+    const task = overnightExtra ? metrics.summary(state, session, session.day) : metrics.summary(state, session, dates.dayKey(now), stats);
     const time = timeLedger.summary(summary || {}, dates.dayKey(now));
-    const estimate = metrics.estimate(state, isFormalSession(session, now) ? session : null,
+    const estimate = metrics.estimate(state, overnightExtra || isFormalSession(session, now) ? session : null,
       { review: task.reviewRemaining, new: task.newRemaining }, now);
     const isTodaySession = Boolean(session && session.day === dates.dayKey(now));
     const todayReviewDone = isTodaySession
@@ -130,11 +131,10 @@ Page({
       ? Math.max(todayReviewDone, session.dueGoal || 0)
       : Math.max(todayReviewDone, (summary && summary.dueGoal) || todayReviewDone + stats.scheduledDue.length);
     const nextWord = stats.unseen[0];
-    const remainingCapacity = (settings.dailyMaxNewCount || 100) - plan.extraStartingCount(state, settings, dates.dayKey(now), task);
-    const completed = Boolean(summary && summary.completedAt && !stats.scheduledDue.length
+    const completed = Boolean(!overnightExtra && summary && summary.completedAt && !stats.scheduledDue.length
       && !(isTodaySession && session.index < session.queue.length));
     this.setData({
-      completed,
+      completed, overnightExtra, sprint: !stats.unseen.length,
       task, usedTime: timeLedger.format(time.seconds), remainingTime: task.remaining ? estimate.text : '已完成',
       futureReviewCount: Math.max(0, stats.remainingReviewCount - task.reviewRemaining),
       initialTime: summary && summary.initialEstimate ? metrics.range(summary.initialEstimate.seconds) : summary && summary.completedAt ? '旧版未记录' : estimate.text,
@@ -154,8 +154,8 @@ Page({
       sourceTag: nextWord ? `${nextWord.category === 'core' ? '核心' : '高频'} day ${nextWord.day}` : '首轮已完成',
       total: progress.total,
       resume: Boolean(session && session.day === dates.dayKey(now) && session.index < session.queue.length),
-      canAdd25: Boolean(completed && remainingCapacity >= 25 && stats.unseen.length),
-      canAdd50: Boolean(completed && remainingCapacity >= 50 && stats.unseen.length >= 50),
+      canAdd25: Boolean(completed && stats.unseen.length),
+      canAdd50: Boolean(completed && stats.unseen.length >= 50),
     });
   },
 
@@ -183,6 +183,11 @@ Page({
       const hasQueue = Boolean(session && Array.isArray(session.queue));
       const fromToday = hasQueue && session.day === today;
       sessionShape = !session ? '本机无任务' : !hasQueue ? '本机任务缺少队列' : (fromToday ? '当日队列 ' : '跨日队列 ') + session.queue.length + ' 项';
+      if (hasQueue && !fromToday && plan.unfinishedExtra(session)) {
+        stage = 'open';
+        await new Promise((resolve, reject) => wx.navigateTo({ url: '/pages/study/index', success: resolve, fail: reject }));
+        return;
+      }
       if (hasQueue && session.day !== timeLedger.dayKey(now) && session.mode !== 'practice') {
         operation = 'rolloverSession';
         plan.rolloverSession(session, state, settings, now);

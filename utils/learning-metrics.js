@@ -28,7 +28,7 @@ function pendingIds(session) {
 }
 function passed(state, session, id, day, pendingSet) {
   const card = state.cards[id];
-  return Boolean(card && card.passedDay === day && !card.needsRecall && !card.needsContext && !(pendingSet || pendingIds(session)).has(id));
+  return Boolean(card && (card.passedDay === day || (session && session.extraNew > 0 && card.passedDay > day)) && !card.needsRecall && !card.needsContext && !(pendingSet || pendingIds(session)).has(id));
 }
 function rates(state, now) {
   const totals = {}, counts = {};
@@ -167,7 +167,7 @@ function recover(state, session) {
     if (passed(state, session, id, session.day, waiting) || waiting.has(id)) return;
     const card = state.cards[id];
     const questionId = card && card.needsContext;
-    const phase = questionId && !card.needsRecall && card.passedDay === session.day ? 'context' : card && card.seen ? 'reinforcement' : kind;
+    const phase = questionId && !card.needsRecall && (card.passedDay === session.day || (session.extraNew > 0 && card.passedDay > session.day)) ? 'context' : card && card.seen ? 'reinforcement' : kind;
     session.queue.push({ wordId:id, phase, questionId:phase === 'context' ? questionId : undefined, reinforced:true });
     waiting.add(id);
   });

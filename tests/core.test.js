@@ -315,9 +315,16 @@ function testExtraPlan() {
   state.daily['2026-09-05'] = { newGoal: 75, newDone: 75, extraNew: 25, completedAt: now };
   // A stale reservation from repeated taps must not consume an unstudied batch.
   state.daily['2026-09-05'].newGoal = 100;
+  firstExtra.index = 7;
+  const snapshot = JSON.stringify(firstExtra);
+  assert.equal(studyPlan.rolloverSession(firstExtra, state, settings, now + 86400000), false);
+  assert.equal(JSON.stringify(firstExtra), snapshot);
   const secondExtra = studyPlan.buildExtraSession(state, settings, 50, now);
-  assert.strictEqual(secondExtra.newGoal, 100, 'daily maximum must cap the second extra batch');
-  assert.strictEqual(secondExtra.queue.filter((item) => item.phase === 'new').length, 25);
+  assert.strictEqual(secondExtra.newGoal, 125, 'extra batches can exceed the former daily maximum');
+  assert.strictEqual(secondExtra.queue.filter((item) => item.phase === 'new').length, 50);
+  const all = require('../utils/words').getWords();
+  for (const word of all) state.cards[word.id] = {seen:true, dueAt:now-1, lastAt:now-86400000};
+  assert.equal(studyPlan.buildSession(state, settings, now).dueGoal, 400);
 }
 
 testVocabulary();

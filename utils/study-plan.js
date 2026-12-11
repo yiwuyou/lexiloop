@@ -99,8 +99,10 @@ function summarize(state, settings, now, excluded = new Set()) {
     }
   });
 
-  const reviewPlan = selectReviews(state, settings, due, time, today);
-  const vacancies = Math.max(0, (settings.dailyReviewLimit || DEFAULT_DAILY_REVIEW_LIMIT)
+  // Once every word has been seen, give the remaining exam days a larger review target.
+  const reviewLimit = Math.max(settings.dailyReviewLimit || DEFAULT_DAILY_REVIEW_LIMIT, unseen.length ? 0 : 400);
+  const reviewPlan = selectReviews(state, Object.assign({}, settings, { dailyReviewLimit: reviewLimit }), due, time, today);
+  const vacancies = Math.max(0, reviewLimit
     - (today.dueDone || 0) - reviewPlan.words.length);
   let earlyCount = 0;
   if (vacancies) {
@@ -120,6 +122,7 @@ function summarize(state, settings, now, excluded = new Set()) {
   return {
     due,
     deferredRecoveryCount,
+    reviewLimit,
     remainingReviewCount: due.length + deferredRecoveryCount + earlyCount,
     estimatedMinutes,
     learned,
@@ -434,20 +437,24 @@ function buildSession(state, settings, now) {
     batchNewGoal: newWords.length,
     extraNew: daily.extraNew || 0,
   });
-  carry.attach(session, state, settings, [], time);
+  carry.attach(session, state, Object.assign({}, settings, { dailyReviewLimit: stats.reviewLimit }), [], time);
   questionOrder.prepare(session, state);
   studyOrder.reconcile(session, state);
   return session;
 }
 
+function unfinishedExtra(session) {
+  return Boolean(session && session.extraNew > 0 && session.batchNewGoal > 0 && Array.isArray(session.queue) && session.index < session.queue.length);
+}
+
 function rolloverSession(session, state, settings, now = Date.now()) {
   const day = timeLedger.dayKey(now);
-  if (!session || !Array.isArray(session.queue) || session.mode === 'practice' || session.day === day) return false;
+  if (!session || !Array.isArray(session.queue) || session.mode === 'practice' || session.day === day || unfinishedExtra(session)) return false;
   // Preserve completed history and pending questions. Reconcile the remaining
   // words with today's unchanged limits, rather than grade yesterday again.
   const tail = session.queue.slice(session.index);
   const next = buildSession(state, settings, now);
-  carry.attach(next, state, settings, tail, now);
+  carry.attach(next, state, Object.assign({}, settings, { dailyReviewLimit: Math.max(settings.dailyReviewLimit || DEFAULT_DAILY_REVIEW_LIMIT, next.dueGoal) }), tail, now);
   delete next.questionOrderVersion;
   questionOrder.prepare(next, state);
   studyOrder.reconcile(next, state);
@@ -472,9 +479,8 @@ function buildExtraSession(state, settings, requested, now) {
   const today = dayKey(time);
   const daily = state.daily[today] || {};
   const base = settings.dailyNewCount || 50;
-  const maximum = settings.dailyMaxNewCount || 100;
   const currentGoal = extraStartingCount(state, settings, today);
-  const amount = Math.max(0, Math.min(Number(requested) || 0, maximum - currentGoal));
+  const amount = Math.max(0, Math.floor(Number(requested) || 0));
   if (!amount) return null;
   const unseen = summarize(state, settings, time).unseen.slice(0, amount);
   if (!unseen.length) return null;
@@ -524,7 +530,7 @@ function progressStats(state) {
 
 module.exports = {
   examCoverageDue,
-  buildExtraSession, extraStartingCount,
+  buildExtraSession, unfinishedExtra,
   buildSession,
   prepareSession,
   repairSessionPlan,

@@ -243,7 +243,7 @@ Page({
   },
   rollToToday() {
     const now = Date.now();
-    if (this.data.isPractice || !this.session || this.session.day === timeLedger.dayKey(now)) return false;
+    if (this.data.isPractice || !this.session || this.session.day === timeLedger.dayKey(now) || studyPlan.unfinishedExtra(this.session)) return false;
     const state = store.getState();
     if (!studyPlan.rolloverSession(this.session, state, store.getSettings(), now)) return false;
     store.saveState(state); store.saveSession(this.session); this.renderCurrent(state);

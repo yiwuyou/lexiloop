@@ -54,5 +54,23 @@ try{
  assert.ok(daily.time&&daily.initialEstimate&&daily.minutes>0);
  assert.ok(daily.reinforcementDone>0&&daily.sentenceDone>0);
  page.onUnload();
+ now=Date.parse('2026-10-30T23:59:55+08:00');
+ const beforeMidnight=store.getState();
+ const extra=plan.buildExtraSession(beforeMidnight,settings,50,now);
+ store.saveAnswer(beforeMidnight,extra,[]);
+ page.data.completed=false;page.onLoad({});page.onShow();
+ const wordAtMidnight=page.currentItem().wordId;
+ now+=10000;
+ page.revealAnswer();page.rate({currentTarget:{dataset:{grade:'easy'}}});
+ assert.equal(page.session.day,'2026-10-30');
+ assert.equal(page.session.queue[0].wordId,wordAtMidnight);
+ assert.equal(page.session.index,1);
+ for(let i=0;i<250&&!page.data.completed;i++){
+   if(page.data.isContext){page.chooseContext({currentTarget:{dataset:{index:page.data.question.answer}}});page.nextContext();}
+   else{page.revealAnswer();page.rate({currentTarget:{dataset:{grade:'easy'}}});}
+ }
+ assert.ok(page.data.completed,'overnight extra batch must finish without requeuing passed words');
+ assert.equal(store.getState().daily[extra.day].newDone,100);
+ page.onUnload();
  console.log('Real page flow: 100 old + 50 new, failed recall/retry/sentence, accurate completion and saved timing passed.');
 }finally{clock.pause();Date.now=originalNow;}

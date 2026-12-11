@@ -16,7 +16,7 @@
   <block wx:if="{{!completed}}">
     <view class="hero">
       <view class="hero-head">
-        <text class="daily-title">今日学习任务</text>
+        <text class="daily-title">{{overnightExtra ? '上次未完成的加学' : sprint ? '首轮完成 · 集中复习' : '今日学习任务'}}</text>
         <text class="day-tag">{{sourceTag}}</text>
       </view>
 
@@ -27,7 +27,7 @@
       <text class="review-note">{{task.reviewRemaining ? (task.reviewUnseen ? '评分后计数，强化和例句不重复计数。旧词任务完成后再学新词。' : '旧词已复习一遍，还有 ' + task.reviewPending + ' 词待巩固；完成后再学新词。') : task.reviewGoal ? '旧词复习和巩固已完成，继续学习新词。' : '今天没有安排旧词复习，直接学习新词。'}}</text>
       <view class="time-record"><view><text>今日已用</text><text>{{usedTime}}</text></view><view><text>预计还需</text><text>{{remainingTime}}</text></view><view><text>{{initialLabel}}</text><text>{{initialTime}}（估算）</text></view></view>
 
-      <button class="primary-button" bindtap="startStudy" disabled="{{!!studyStartLabel}}" loading="{{!!studyStartLabel}}">{{studyStartLabel || (resume ? '继续今日学习' : '开始今日学习')}}</button>
+      <button class="primary-button" bindtap="startStudy" disabled="{{!!studyStartLabel}}" loading="{{!!studyStartLabel}}">{{studyStartLabel || (overnightExtra ? '继续上次未完成的加学' : resume ? '继续今日学习' : '开始今日学习')}}</button>
       <view wx:if="{{studyStartError}}">
         <text class="study-start-error">{{studyStartError}}</text>
         <button class="study-diagnostic" wx:if="{{studyStartCode}}" bindtap="copyStudyDiagnostic">复制诊断（{{studyStartCode}}）</button>
@@ -48,7 +48,7 @@
     <view class="done-panel">
       <view class="done-check">✓</view>
       <view class="done-title">今日任务已完成</view>
-      <text class="done-note">基础任务完成。记忆需要间隔；时间充裕时也可以按 25 词加量。</text>
+      <text class="done-note">{{sprint ? '今日集中复习已完成。' : '基础任务完成，可以按批继续加学。'}}</text>
       <view class="done-grid">
         <view><text>{{usedTime}}</text><text>今日学习用时</text></view>
         <view><text>{{task.newPassed}}</text><text>新词已完成</text></view>
@@ -59,7 +59,7 @@
         <button class="secondary-button" wx:if="{{canAdd25}}" data-amount="25" loading="{{extraBusy}}" disabled="{{extraBusy}}" bindtap="addExtraStudy">再学 25 词</button>
         <button class="secondary-button" wx:if="{{canAdd50}}" data-amount="50" loading="{{extraBusy}}" disabled="{{extraBusy}}" bindtap="addExtraStudy">再学 50 词</button>
       </view>
-      <text class="extra-limit" wx:if="{{canAdd25 || canAdd50}}">每日最多 100 个新词；到期复习仍优先</text>
+      <text class="extra-limit" wx:if="{{canAdd25 || canAdd50}}">学完本批可继续加学，直至词库学完</text>
     </view>
   </block>
 
