@@ -5,6 +5,7 @@ Component({
       { pagePath: '/pages/today/index', text: '今日', icon: 'home' },
       { pagePath: '/pages/library/index', text: '词库', icon: 'book' },
       { pagePath: '/pages/progress/index', text: '进度', icon: 'chart' },
+      { pagePath: '/pages/timer/index', text: '计时器', icon: 'clock' },
     ],
   },
 

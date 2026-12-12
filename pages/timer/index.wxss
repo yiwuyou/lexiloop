@@ -1,0 +1,21 @@
+.timer-page { padding: 24rpx 24rpx calc(138rpx + env(safe-area-inset-bottom)); }
+.subtitle,.caption,.line { color: #56675c; font-size: 25rpx; }
+.subtitle { margin: 0 4rpx 22rpx; }
+.panel { padding: 28rpx; background: #fff; border: 2rpx solid #d8e3da; border-radius: 24rpx; }
+.warning { background: #fff6de; border-color: #c68b27; }
+.line,.clocks,.controls { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; }
+.clocks { margin: 28rpx 0 18rpx; }
+.caption,.digits { display: block; }
+.digits { font-size: 49rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
+.phase,.title { font-size: 36rpx; font-weight: 650; }
+.phase { margin: 28rpx 0 8rpx; }
+.hint { margin: 18rpx 0; line-height: 1.5; }
+.controls { margin-top: 28rpx; }
+.controls button { flex: 1; margin: 0; padding: 0 4rpx; font-size: 28rpx; line-height: 2.9; }
+.controls .primary { background: #226a43; color: white; }
+.timetable { margin-top: 20rpx; }
+.title { margin-bottom: 18rpx; }
+.row { display: grid; grid-template-columns: 155rpx 1fr 65rpx; gap: 12rpx; padding: 18rpx 6rpx; border-top: 1rpx solid #dce4dd; align-items: center; font-size: 26rpx; }
+.row text:last-child { text-align: right; }
+.current { color: #174f32; background: #edf4ee; font-weight: 600; }
+.past { color: #657169; }
