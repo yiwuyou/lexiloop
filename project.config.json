@@ -32,7 +32,10 @@
       { "type": "prefix", "value": "preview-" },
       { "type": "prefix", "value": "upload-info" }
     ],
-    "include": []
+    "include": [
+      { "type": "file", "value": "writing-cn/original.pdf" },
+      { "type": "file", "value": "writing-en/original.pdf" }
+    ]
   },
   "setting": {
     "es6": true,

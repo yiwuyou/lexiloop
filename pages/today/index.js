@@ -40,7 +40,16 @@ function greeting(hour) {
 
 function isFormalSession(session, now) { return session && session.mode !== 'practice' && session.day === dates.dayKey(now); }
 Page({
+  ...require('../../utils/backup-actions'),
   data: {
+    backupBusy: false,
+    backupReady: false,
+    backupToDisk: false,
+    backupHasFile: false,
+    backupStatus: '',
+    restoreTextOpen: false,
+    restoreText: '',
+    repairBackupAvailable: false,
     restoreError: '',
     completed: false,
     audioStatus: '',
@@ -69,6 +78,7 @@ Page({
   },
 
   onShow() {
+    if (wx.getStorageInfo) wx.getStorageInfo({ success: info => this.setData({ repairBackupAvailable: info.keys.includes('lexiloop_before_baseline_repair_v1') }) });
     const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
     if (tabBar) tabBar.setData({ selected: 0 });
     this.refresh();
@@ -90,7 +100,8 @@ Page({
   },
   onHide() { clearInterval(this.audioTimer); if (this.stopSync) this.stopSync(); },
   onUnload() { clearInterval(this.audioTimer); if (this.stopSync) this.stopSync(); },
-  openSync() { wx.switchTab({ url: '/pages/progress/index' }); },
+  openRecovery() { wx.navigateTo({ url: '/pages/progress/index?recovery=1' }); },
+  openSync() { wx.navigateTo({ url: '/pages/progress/index' }); },
 
   refresh() {
     try { this.refreshData(); this.setData({ restoreError: '' }); }

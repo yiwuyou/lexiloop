@@ -74,4 +74,25 @@
     <text class="progress-note">按当前节奏，首轮完成后继续按遗忘规律复习</text>
   </view>
   </block>
+  <view class="section-card card backup-card">
+    <view class="section-head"><text>本地数据备份</text></view>
+    <text class="backup-note">云端成功同步的记录可跨设备恢复；尚未同步的本地变化仍可能随清缓存丢失。下方保留可选的独立文件备份。</text>
+    <button class="text-restore-button" wx:if="{{learned}}" bindtap="openRecovery">无备份？按学习日补回已学范围</button>
+    <button class="text-restore-button" wx:if="{{repairBackupAvailable}}" disabled="{{backupBusy}}" bindtap="exportRepairBackup">导出修复前的本机备份</button>
+    <view class="backup-actions">
+      <button class="secondary-button" loading="{{backupBusy}}" disabled="{{backupBusy}}" bindtap="exportBackup">导出备份</button>
+      <button class="secondary-button" bindtap="importBackup">恢复备份</button>
+    </view>
+    <view class="backup-result" wx:if="{{backupStatus}}"><text selectable>{{backupStatus}}</text></view>
+    <view class="backup-actions" wx:if="{{backupReady}}">
+      <button class="secondary-button" wx:if="{{backupHasFile && backupToDisk}}" bindtap="saveBackupFile">保存到电脑</button>
+      <button class="secondary-button" wx:elif="{{backupHasFile}}" bindtap="sendBackupFile">发送备份文件</button>
+      <button class="secondary-button" bindtap="copyBackupText">复制备份文本</button>
+    </view>
+    <button class="text-restore-button" bindtap="toggleTextRestore">{{restoreTextOpen ? '收起文本恢复' : '用备份文本恢复'}}</button>
+    <view wx:if="{{restoreTextOpen}}">
+      <textarea class="restore-text" value="{{restoreText}}" bindinput="onRestoreText" maxlength="-1" placeholder="在此粘贴之前保存的完整备份文本" />
+      <button class="secondary-button" bindtap="restoreFromText">检查并恢复</button>
+    </view>
+  </view>
 </view>

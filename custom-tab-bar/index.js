@@ -3,8 +3,8 @@ Component({
     selected: 0,
     items: [
       { pagePath: '/pages/today/index', text: '今日', icon: 'home' },
-      { pagePath: '/pages/library/index', text: '词库', icon: 'book' },
-      { pagePath: '/pages/progress/index', text: '进度', icon: 'chart' },
+      { pagePath: '/pages/chinese/index', text: '中文写作', icon: 'book' },
+      { pagePath: '/pages/english/index', text: '英语背诵', icon: 'english' },
       { pagePath: '/pages/timer/index', text: '计时器', icon: 'clock' },
     ],
   },

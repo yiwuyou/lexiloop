@@ -14,7 +14,7 @@ global.wx = {
   showToast() {},
 };
 global.Page = (definition) => { page = definition; };
-require('../pages/progress/index');
+require('../pages/today/index');
 page.data = clone(page.data);
 page.setData = (data) => Object.assign(page.data, data);
 page.refresh = () => {};

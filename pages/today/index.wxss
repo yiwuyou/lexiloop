@@ -274,3 +274,32 @@
 .task-followup { display: block; margin-top: 8rpx; color: var(--main-strong); font-size: 23rpx; line-height: 1.4; }
 .study-start-error { display: block; margin: 12rpx 0; color: #8b3d30; font-size: 24rpx; line-height: 1.4; }
 .study-diagnostic { min-height: 80rpx; color: #704532; background: transparent; font-size: 24rpx; }
+
+.backup-card {
+  margin-bottom: 20rpx;
+}
+
+.backup-note {
+  margin-top: -8rpx;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+  margin-top: 24rpx;
+}
+
+.backup-actions .secondary-button {
+  min-height: 84rpx;
+  font-size: 26rpx;
+}
+.backup-result { display: block; width: 100%; margin-top: 24rpx; padding: 22rpx; background: var(--soft); border-radius: 18rpx; color: var(--main-strong); font-size: 25rpx; line-height: 1.6; word-break: break-word; overflow-wrap: break-word; }
+.backup-result text { display: block; white-space: normal; }
+.backup-card button.secondary-button { width: 100%; min-width: 0; padding: 18rpx 10rpx; }
+.backup-card button.text-restore-button { width: 100%; margin-top: 18rpx; padding: 18rpx; background: transparent; color: var(--main-strong); font-size: 25rpx; line-height: 1.5; }
+.restore-text { width: 100%; height: 260rpx; margin: 16rpx 0; padding: 18rpx; border: 2rpx solid var(--line); border-radius: 18rpx; font-size: 24rpx; }
+
+.backup-card { padding: 30rpx; margin-top: 22rpx; }
+.backup-card .section-head { font-size: 33rpx; font-weight: 600; }
+.backup-card .backup-note { display: block; margin: 18rpx 0; font-size: 26rpx; color: var(--muted); }

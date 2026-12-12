@@ -1,6 +1,7 @@
 {
-  "navigationStyle": "custom",
+  "navigationStyle": "default",
   "usingComponents": {
     "page-header": "/components/page-header/index"
-  }
+  },
+  "navigationBarTitleText": "学习进度"
 }

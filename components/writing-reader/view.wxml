@@ -1,0 +1,12 @@
+<view class="reader">
+  <view class="edition">{{edition}}</view>
+  <view class="tools">
+    <button size="mini" disabled="{{page <= 1}}" bindtap="previous">上一页</button>
+    <picker range="{{labels}}" value="{{page - 1}}" bindchange="jump">第 {{page}} / {{count}} 页 ▾</picker>
+    <button size="mini" disabled="{{page >= count}}" bindtap="next">下一页</button>
+  </view>
+  <button wx:if="{{error}}" bindtap="retry">重新加载材料</button>
+  <view wx:elif="{{!src}}" class="loading">正在打开材料…</view>
+  <image wx:else class="sheet" mode="widthFix" src="{{src}}" bindtap="openPDF" binderror="imageFailed" />
+  <button wx:if="{{src}}" class="original" bindtap="openPDF">查看原版 PDF · 可放大阅读</button>
+</view>

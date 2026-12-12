@@ -133,3 +133,5 @@
 
 .icon-clock { border: 3rpx solid currentColor; border-radius: 50%; }
 .clock-hand { position: absolute; top: 4rpx; left: 12rpx; width: 9rpx; height: 12rpx; border-left: 3rpx solid; border-bottom: 3rpx solid; }
+
+.english-icon { font-size: 28rpx; line-height: 34rpx; font-weight: 650; }

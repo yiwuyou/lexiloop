@@ -1,0 +1,6 @@
+.reader { padding: 24rpx 12rpx calc(150rpx + env(safe-area-inset-bottom)); }
+.edition { margin: 12rpx 18rpx 24rpx; font-size: 30rpx; font-weight: 600; }
+.tools { display: flex; justify-content: space-between; align-items: center; margin: 0 12rpx 22rpx; color: #174f32; }
+.tools button { margin: 0; }
+.sheet { display: block; width: 100%; background: white; }
+.original,.loading { margin: 20rpx auto; text-align: center; font-size: 26rpx; }
