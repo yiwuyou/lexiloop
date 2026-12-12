@@ -1,4 +1,4 @@
-module.exports = function reader({ pack, tab, edition, count, load }) {
+module.exports = function reader({ pack, tab, edition, count, load, loadPDF }) {
   return {
     data: { edition, count, labels: Array.from({ length: count }, (_, i) => '第 ' + (i + 1) + ' 页'), page: 1, src: '', error: false },
     onLoad() { this.retry(); },
@@ -20,11 +20,14 @@ module.exports = function reader({ pack, tab, edition, count, load }) {
     next() { this.show(this.data.page + 1); },
     jump(e) { this.show(Number(e.detail.value) + 1); },
     imageFailed() { this.setData({ error: true }); },
-    openPDF() {
+    async openPDF() {
       const filePath = wx.env.USER_DATA_PATH + '/' + pack + '-original.pdf';
       const fail = () => wx.showToast({ title: '原版 PDF 打开失败，请重试', icon: 'none' });
-      wx.getFileSystemManager().copyFile({ srcPath: pack + '/original.pdf', destPath: filePath,
-        success: () => wx.openDocument({ filePath, fileType: 'pdf', showMenu: true, fail }), fail });
+      try {
+        const data = await loadPDF();
+        wx.getFileSystemManager().writeFile({ filePath, data, encoding: 'base64',
+          success: () => wx.openDocument({ filePath, fileType: 'pdf', showMenu: true, fail }), fail });
+      } catch (_) { fail(); }
     }
   };
 };
