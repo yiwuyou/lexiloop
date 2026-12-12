@@ -1,14 +1,14 @@
 <view class="timer-page">
   <view class="subtitle">全真模拟 · 08:25–11:30 · 含 5 分钟读卷</view>
-  <view class="panel {{warning ? 'warning' : ''}}">
-    <view class="line"><text>{{status}}</text><text>11:30 停笔</text></view>
+  <view class="panel clock-card {{warning ? 'warning' : ''}}">
+    <view class="line"><text class="badge">{{status}}</text><text>11:30 停笔</text></view>
     <view class="clocks">
-      <view><text class="caption">模拟考场时钟</text><text class="digits">{{exam}}</text></view>
+      <view><text class="caption">模拟考场时钟</text><text class="digits exam">{{exam}}</text></view>
       <view><text class="caption">全程剩余</text><text class="digits">{{remaining}}</text></view>
     </view>
-    <progress percent="{{progress}}" activeColor="#68ac81" stroke-width="4" />
-    <view class="phase">{{phase}}</view>
-    <view wx:if="{{index >= 0}}">{{deadline}} 截止 · 剩 {{countdown}}</view>
+    <progress percent="{{progress}}" activeColor="{{warning ? '#ffd38b' : '#81e2bb'}}" backgroundColor="#365453" stroke-width="4" />
+    <view class="phase-head"><text class="phase">{{phase}}</text>
+    <text class="deadline" wx:if="{{index >= 0}}">{{deadline}} 截止 · 剩 {{countdown}}</text></view>
     <view class="hint">{{hint}}</view>
     <view wx:if="{{next}}" class="caption">下一阶段 · {{next}}</view>
     <view class="controls">

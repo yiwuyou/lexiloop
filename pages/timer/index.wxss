@@ -2,17 +2,30 @@
 .subtitle,.caption,.line { color: #56675c; font-size: 25rpx; }
 .subtitle { margin: 0 4rpx 22rpx; }
 .panel { padding: 28rpx; background: #fff; border: 2rpx solid #d8e3da; border-radius: 24rpx; }
-.warning { background: #fff6de; border-color: #c68b27; }
-.line,.clocks,.controls { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; }
-.clocks { margin: 28rpx 0 18rpx; }
+
+.clock-card { padding: 20px; border: 0; border-radius: 22px; background: #142d30; color: #f7fbfa; }
+.clock-card .caption,.line,.deadline { font-size: 13px; color: #bad0cb; }
+.line,.phase-head,.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.line { justify-content: space-between; }
+.badge { padding: 5px 11px; color: #c1ffea; background: #254a46; border-radius: 20px; }
+.warning .badge { color: #ffe5ac; background: #594121; }
+.warning .deadline { color: #ffe2a1; }
+.clocks { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
 .caption,.digits { display: block; }
-.digits { font-size: 49rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
+.digits { font-size: 32px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exam { font-size: 13vw; font-weight: 700; letter-spacing: -.04em; color: #d4ffed; }
+@media (min-width: 541px) {
+  .clock-card { padding: 30px; }
+  .clocks { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 24px; }
+  .exam { font-size: 68px; }
+}
+.phase-head { margin-top: 18px; }
 .phase,.title { font-size: 36rpx; font-weight: 650; }
-.phase { margin: 28rpx 0 8rpx; }
-.hint { margin: 18rpx 0; line-height: 1.5; }
-.controls { margin-top: 28rpx; }
-.controls button { flex: 1; margin: 0; padding: 0 4rpx; font-size: 28rpx; line-height: 2.9; }
-.controls .primary { background: #226a43; color: white; }
+.hint { margin: 8px 0; color: #e4eeeb; font-size: 15px; line-height: 1.6; }
+.controls { margin-top: 20px; }
+.controls button { margin: 0; padding: 0 12px; line-height: 42px; font-size: 14px; font-weight: 600; border-radius: 10px; background: #284649; color: #f7fbfa; border: 1px solid #53726f; }
+.controls button[disabled] { opacity: .45; }
+.controls .primary { background: #b9f5da; border-color: #b9f5da; color: #142d30; }
 .timetable { margin-top: 20rpx; }
 .title { margin-bottom: 18rpx; }
 .row { display: grid; grid-template-columns: 155rpx 1fr 65rpx; gap: 12rpx; padding: 18rpx 6rpx; border-top: 1rpx solid #dce4dd; align-items: center; font-size: 26rpx; }
