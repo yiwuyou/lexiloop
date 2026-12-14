@@ -1,4 +1,7 @@
 .timer-page { padding: 24rpx 24rpx calc(138rpx + env(safe-area-inset-bottom)); }
+.timer-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8rpx; margin-bottom: 16rpx; }
+.timer-modes button { width: 100%; margin: 0; padding: 0; line-height: 86rpx; color: #385246; background: #fff; border-radius: 14rpx; font-size: 26rpx; }
+.timer-modes button.selected { color: #174f32; background: #dceee1; font-weight: 700; }
 .subtitle,.caption,.line { color: #56675c; font-size: 25rpx; }
 .subtitle { margin: 0 4rpx 22rpx; }
 .panel { padding: 28rpx; background: #fff; border: 2rpx solid #d8e3da; border-radius: 24rpx; }
@@ -29,6 +32,7 @@
 .timetable { margin-top: 20rpx; }
 .title { margin-bottom: 18rpx; }
 .row { display: grid; grid-template-columns: 155rpx 1fr 65rpx; gap: 12rpx; padding: 18rpx 6rpx; border-top: 1rpx solid #dce4dd; align-items: center; font-size: 26rpx; }
+.practice-row { grid-template-columns: 1fr 65rpx; }
 .row text:last-child { text-align: right; }
 .current { color: #174f32; background: #edf4ee; font-weight: 600; }
 .past { color: #657169; }
