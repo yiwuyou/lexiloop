@@ -1,1 +1,1 @@
-module.exports = '0.8.45';
+module.exports = '0.8.46';
