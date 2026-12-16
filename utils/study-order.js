@@ -16,7 +16,10 @@ function reconcile(session, state) {
   const plan = metrics.planFor(state, session, session.day);
   const tail = session.queue.slice(session.index), review = [], fresh = [];
   tail.forEach(item => (kindOf(item, plan, state) === 'review' ? review : fresh).push(item));
-  const next = session.queue.slice(0, session.index).concat(review, fresh);
+  const ordered = session.reviewRound
+    ? review.filter(item => item.wordId.startsWith('c-')).concat(review.filter(item => !item.wordId.startsWith('c-')))
+    : review;
+  const next = session.queue.slice(0, session.index).concat(ordered, fresh);
   const changed = before.length !== next.length || next.some((item, index) => before[index] !== item);
   if (changed) session.queue = next;
   return changed;

@@ -62,6 +62,26 @@ function selectReviews(state, settings, words, time, progress) {
   };
 }
 
+// A completed review counts once per pass. A new pass starts on the next
+// study day after both lists have been covered, never halfway through a day.
+function reviewRound(state, day, words) {
+  const days = Object.keys(state.daily).filter(key => key <= day).sort();
+  const latest = days.filter(key => state.daily[key].reviewRound).pop();
+  const lastNew = days.filter(key => state.daily[key].newDone).pop();
+  let start = latest ? state.daily[latest].reviewRound : day;
+  if (lastNew && lastNew > start) start = day;
+  const done = new Set();
+  for (const key of days) {
+    if (key < start || key === day) continue;
+    const daily = state.daily[key];
+    for (const [id, kind] of Object.entries(daily.firstAnswers || {})) {
+      if (kind === 'review' && daily.taskStatus && daily.taskStatus[id] && daily.taskStatus[id].passed) done.add(id);
+    }
+  }
+  if (words.every(word => done.has(word.id))) { done.clear(); start = day; }
+  return { start, done };
+}
+
 function summarize(state, settings, now, excluded = new Set()) {
   const time = now || Date.now();
   const todayStart = startOfDay(time);
@@ -101,15 +121,22 @@ function summarize(state, settings, now, excluded = new Set()) {
 
   // Once every word has been seen, give the remaining exam days a larger review target.
   const reviewLimit = Math.max(settings.dailyReviewLimit || DEFAULT_DAILY_REVIEW_LIMIT, unseen.length ? 0 : 400);
-  const reviewPlan = selectReviews(state, Object.assign({}, settings, { dailyReviewLimit: reviewLimit }), due, time, today);
-  const vacancies = Math.max(0, reviewLimit
-    - (today.dueDone || 0) - reviewPlan.words.length);
+  const round = unseen.length ? null : reviewRound(state, day, words);
+  const reviewPlan = { words: [], backlogCount: 0, deferredCount: 0 };
   let earlyCount = 0;
-  if (vacancies) {
-    later.sort((a, b) => reviewPriority(state, a, b));
-    const early = later.slice(0, vacancies);
-    earlyCount = early.filter(word => !isRecoveryPending(cardStates[word.id])).length;
-    reviewPlan.words.push(...early);
+  for (const category of round ? ['core', 'high'] : [null]) {
+    const eligible = word => !round || (word.category === category && !round.done.has(word.id));
+    const used = (today.dueDone || 0) + reviewPlan.words.length;
+    const selected = selectReviews(state, { dailyReviewLimit: reviewLimit }, due.filter(eligible), time, { dueDone: used });
+    reviewPlan.words.push(...selected.words);
+    reviewPlan.backlogCount += selected.backlogCount;
+    reviewPlan.deferredCount += selected.deferredCount;
+    const vacancies = reviewLimit - used - selected.words.length;
+    if (vacancies > 0) {
+      const early = later.filter(eligible).sort((a, b) => reviewPriority(state, a, b)).slice(0, vacancies);
+      earlyCount += early.filter(word => !isRecoveryPending(cardStates[word.id])).length;
+      reviewPlan.words.push(...early);
+    }
   }
   const newCount = today.newGoal == null
     ? Math.min(settings.dailyNewCount, unseen.length)
@@ -123,6 +150,7 @@ function summarize(state, settings, now, excluded = new Set()) {
     due,
     deferredRecoveryCount,
     reviewLimit,
+    reviewRound: round && round.start,
     remainingReviewCount: due.length + deferredRecoveryCount + earlyCount,
     estimatedMinutes,
     learned,
@@ -201,6 +229,46 @@ function repairSessionPlan(session, state, settings, now) {
   if (!session || session.mode === 'practice' || !Array.isArray(session.queue)
       || session.day !== dayKey(now)) return false;
   const daily = state.daily[session.day] || {};
+  if (!session.reviewRound && !session.extraNew && !session.newGoal && session.index < session.queue.length
+      && getWords().every(word => state.cards[word.id] && state.cards[word.id].seen)) {
+    // Replace only ungraded slots in mixed plans created by older clients.
+    const prefix = session.queue.slice(0, session.index);
+    const answered = new Set(Object.keys(daily.firstAnswers || {}));
+    prefix.forEach(item => answered.add(item.wordId));
+    const pending = session.queue.slice(session.index);
+    const started = pending.filter(item => answered.has(item.wordId) || item.answered);
+    // A graded high-frequency word may still require a follow-up today.
+    // Keep it, extending this transition session just enough to finish core first.
+    let stats = summarize(state, settings, now, answered);
+    if ([...answered].some(id => id.startsWith('h-') && !metrics.passed(state, session, id, session.day))) {
+      const remaining = getWords().filter(w => w.category === 'core' && !answered.has(w.id)).length;
+      const limit = remaining + (daily.dueDone || 0);
+      if (limit > stats.reviewLimit) stats = summarize(state, Object.assign({}, settings, { dailyReviewLimit: limit }), now, answered);
+    }
+    const ids = new Set(stats.scheduledDue.map(word => word.id));
+    const retained = pending.filter(item => ids.has(item.wordId) && !started.includes(item));
+    const queued = new Set(retained.filter(item => item.phase === 'review').map(item => item.wordId));
+    const overdue = new Set(stats.overdue.map(word => word.id));
+    const added = shuffleReviews(stats.scheduledDue.filter(word => !queued.has(word.id)), session.day)
+      .map(word => ({ wordId: word.id, phase: 'review', reinforced: false, overdue: overdue.has(word.id) }));
+    session.queue = prefix.concat(started, retained, added);
+    session.reviewRound = stats.reviewRound;
+    session.reviewPlanVersion = REVIEW_PLAN_VERSION;
+    session.dueGoal = (session.dueDone || 0) + ids.size;
+    daily.dueGoal = session.dueGoal;
+    state.daily[session.day] = daily;
+    const correction = daily.taskPlanCorrection || { excluded: {}, review: {} };
+    for (const plan of [daily.taskPlan, session.taskPlan]) {
+      if (!plan) continue;
+      for (const id of Object.keys(plan)) {
+        if (!answered.has(id) && !ids.has(id)) correction.excluded[id] = true;
+      }
+    }
+    daily.taskPlanCorrection = correction;
+    studyOrder.reconcile(session, state);
+    metrics.commit(state, session, now);
+    return true;
+  }
   const stored = session.taskPlan || {};
   const ids = Object.keys(stored);
   const previousDays = Object.keys(state.daily).filter(day => day < session.day);
@@ -422,7 +490,10 @@ function buildSession(state, settings, now) {
   // Review order changes each day so source-list neighbours cannot become a
   // hidden recall cue. New words keep the institution's original order.
   const overdueIds = new Set(stats.overdue.map((word) => word.id));
-  shuffleReviews(stats.scheduledDue, today)
+  const ordered = stats.reviewRound
+    ? ['core', 'high'].flatMap(category => shuffleReviews(stats.scheduledDue.filter(word => word.category === category), today))
+    : shuffleReviews(stats.scheduledDue, today);
+  ordered
     .forEach((word) => queue.push({
       wordId: word.id,
       phase: 'review',
@@ -437,6 +508,7 @@ function buildSession(state, settings, now) {
     batchNewGoal: newWords.length,
     extraNew: daily.extraNew || 0,
   });
+  if (stats.reviewRound) session.reviewRound = stats.reviewRound;
   carry.attach(session, state, Object.assign({}, settings, { dailyReviewLimit: stats.reviewLimit }), [], time);
   questionOrder.prepare(session, state);
   studyOrder.reconcile(session, state);

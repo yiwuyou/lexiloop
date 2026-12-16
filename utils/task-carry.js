@@ -16,7 +16,9 @@ function attach(session, state, settings, extra = [], now = Date.now()) {
   const answered = previous.firstAnswers || {};
   const overdueIds = new Set();
   const review = [];
-  [...new Set(carryReview.concat(session.queue.filter(item => item.phase === 'review').map(item => item.wordId)))].forEach(id => {
+  const candidates = [...new Set(carryReview.concat(session.queue.filter(item => item.phase === 'review').map(item => item.wordId)))];
+  if (session.reviewRound) candidates.sort((a, b) => Number(b.startsWith('c-')) - Number(a.startsWith('c-')));
+  candidates.forEach(id => {
     const card = state.cards[id] || {};
     const overdue = card.dueAt < start && !isRecoveryPending(card);
     if (review.length >= capacity || answered[id]) return;

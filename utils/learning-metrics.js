@@ -79,6 +79,7 @@ function firstAnswers(daily, plan) {
 function commit(state, session, now = Date.now()) {
   const day = session.day;
   const daily = state.daily[day] || (state.daily[day] = {});
+  if (session.reviewRound) daily.reviewRound = session.reviewRound;
   daily.taskPlan = planFor(state, session, day);
   const first = firstAnswers(daily, daily.taskPlan);
   const overdue = daily.firstOverdue || {};
