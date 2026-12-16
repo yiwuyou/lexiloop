@@ -6,6 +6,7 @@ Component({
       { pagePath: '/pages/chinese/index', text: '中文写作', icon: 'book' },
       { pagePath: '/pages/english/index', text: '英语背诵', icon: 'english' },
       { pagePath: '/pages/timer/index', text: '计时器', icon: 'clock' },
+      { pagePath: '/pages/roots/index', text: '词根', icon: 'roots' },
     ],
   },
 

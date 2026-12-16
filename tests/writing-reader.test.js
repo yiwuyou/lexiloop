@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const reader = require('../utils/writing-reader');
 const app = require('../app.json');
 const pages = app.tabBar.list.map(tab => tab.pagePath);
-assert.deepStrictEqual(pages, ['pages/today/index', 'pages/chinese/index', 'pages/english/index', 'pages/timer/index']);
+assert.deepStrictEqual(pages, ['pages/today/index', 'pages/chinese/index', 'pages/english/index', 'pages/timer/index', 'pages/roots/index']);
 let opened;
 global.wx = { pageScrollTo() {}, env: { USER_DATA_PATH: '/local' },
   getFileSystemManager: () => ({ writeFile(options) {

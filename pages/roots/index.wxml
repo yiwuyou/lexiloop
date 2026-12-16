@@ -1,0 +1,24 @@
+<view class="roots">
+  <button wx:if="{{error}}" bindtap="loadRoots">重新加载词根</button>
+  <text wx:elif="{{!group}}">正在打开词根讲义…</text>
+  <block wx:else>
+    <view class="top">
+      <picker range="{{labels}}" value="{{current}}" bindchange="jump"><view class="select">词根 {{current + 1}} / {{labels.length}}　▾</view></picker>
+      <button class="pdf" bindtap="openPDF">原版 PDF</button>
+    </view>
+    <view class="heading">{{group.title}}</view>
+    <view class="list">
+      <view class="entry" wx:for="{{group.words}}" wx:key="word">
+        <text class="word" user-select="{{true}}">{{item.word}}</text>
+        <text class="meaning" user-select="{{true}}">{{item.meaning}}</text>
+        <text class="parts" user-select="{{true}}">{{item.parts}}</text>
+      </view>
+    </view>
+    <view wx:if="{{group.note}}" class="note">{{group.note}}</view>
+    <view class="actions">
+      <button class="secondary-button" disabled="{{current === 0}}" bindtap="previous">上一个词根</button>
+      <button class="primary-button" disabled="{{current + 1 === labels.length}}" bindtap="next">下一个词根</button>
+    </view>
+    <view class="credit">八哥 smile 编著</view>
+  </block>
+</view>

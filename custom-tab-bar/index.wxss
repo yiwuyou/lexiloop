@@ -135,3 +135,9 @@
 .clock-hand { position: absolute; top: 4rpx; left: 12rpx; width: 9rpx; height: 12rpx; border-left: 3rpx solid; border-bottom: 3rpx solid; }
 
 .english-icon { font-size: 28rpx; line-height: 34rpx; font-weight: 650; }
+
+.tab-item > text { white-space: nowrap; }
+.root-stem { position: absolute; left: 15rpx; top: 4rpx; height: 27rpx; width: 4rpx; background: currentColor; }
+.root-stem::before,.root-stem::after { content: ''; position: absolute; top: 9rpx; width: 11rpx; height: 14rpx; border-bottom: 3rpx solid currentColor; }
+.root-stem::before { right: 2rpx; border-left: 3rpx solid; border-radius: 0 0 0 12rpx; transform: rotate(180deg); }
+.root-stem::after { left: 2rpx; border-right: 3rpx solid; border-radius: 0 0 12rpx 0; transform: rotate(180deg); }

@@ -1,0 +1,16 @@
+.roots { padding: 20rpx 26rpx calc(156rpx + env(safe-area-inset-bottom)); line-height: 1.5; }
+.top,.actions { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; }
+.select,.pdf { padding: 14rpx 20rpx; color: var(--main-strong); font-size: 29rpx; line-height: 1.5; }
+.pdf { margin: 0; width: auto; background: white; }
+.heading { margin-top: 16rpx; padding: 22rpx 30rpx; color: #fff; background: var(--main-strong); border-radius: 24rpx 24rpx 0 0; font-size: 44rpx; font-weight: 650; }
+.list { padding: 0 28rpx; background: white; border-radius: 0 0 24rpx 24rpx; }
+.entry { padding: 22rpx 0; border-bottom: 1rpx solid var(--line); }
+.entry:last-child { border: 0; }
+.entry text,.heading { display: block; white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+.word { font-size: 42rpx; font-weight: 650; }
+.meaning { color: var(--main); font-size: 34rpx; }
+.parts,.note { margin-top: 8rpx; font-size: 30rpx; color: #485b50; }
+.note { padding: 18rpx; background: var(--warn-soft); }
+.actions { margin: 28rpx 0; }
+.actions button { flex: 1; min-width: 0; margin: 0; padding: 20rpx 8rpx; font-size: 30rpx; }
+.credit { text-align: center; color: var(--muted); font-size: 25rpx; }

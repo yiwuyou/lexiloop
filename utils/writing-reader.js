@@ -20,14 +20,6 @@ module.exports = function reader({ pack, tab, edition, count, load, loadPDF }) {
     next() { this.show(this.data.page + 1); },
     jump(e) { this.show(Number(e.detail.value) + 1); },
     imageFailed() { this.setData({ error: true }); },
-    async openPDF() {
-      const filePath = wx.env.USER_DATA_PATH + '/' + pack + '-original.pdf';
-      const fail = () => wx.showToast({ title: '原版 PDF 打开失败，请重试', icon: 'none' });
-      try {
-        const data = await loadPDF();
-        wx.getFileSystemManager().writeFile({ filePath, data, encoding: 'base64',
-          success: () => wx.openDocument({ filePath, fileType: 'pdf', showMenu: true, fail }), fail });
-      } catch (_) { fail(); }
-    }
+    openPDF() { return require('./open-study-pdf')(pack, loadPDF); },
   };
 };
