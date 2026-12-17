@@ -18,7 +18,7 @@
         <view class="book-left"></view>
         <view class="book-right"></view>
       </block>
-      <block wx:elif="{{item.icon === 'clock'}}"><view class="clock-hand"></view></block>
+      <block wx:elif="{{item.icon === 'math'}}"><text class="english-icon">∑</text></block>
       <block wx:elif="{{item.icon === 'english'}}"><text class="english-icon">Aa</text></block>
       <block wx:elif="{{item.icon === 'roots'}}"><view class="root-stem"></view></block>
       <block wx:else>

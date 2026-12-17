@@ -5,7 +5,7 @@
     "pages/sentences/index",
     "pages/library/index",
     "pages/progress/index",
-    "pages/timer/index",
+    "pages/math/index",
     "pages/chinese/index",
     "pages/english/index",
     "pages/roots/index"
@@ -36,8 +36,8 @@
         "text": "英语背诵"
       },
       {
-        "pagePath": "pages/timer/index",
-        "text": "计时器"
+        "pagePath": "pages/math/index",
+        "text": "管综数学"
       },
       {
         "pagePath": "pages/roots/index",
@@ -46,6 +46,7 @@
     ]
   },
   "subPackages": [
+    {"name":"math-data","root":"math-data","pages":["index"]},
     {"name":"root-data","root":"root-data","pages":["index"]},
     {"name":"writing-cn","root":"writing-cn","pages":["index"]},
     {"name":"writing-en","root":"writing-en","pages":["index"]},

@@ -1,0 +1,36 @@
+<template name="symbol">
+  <text wx:if="{{part.k === 'sqrt'}}" class="radical">√<text class="overline">{{part.v}}</text></text>
+  <text wx:else class="{{part.k}}">{{part.v}}</text>
+</template>
+<template name="formula">
+  <block wx:for="{{parts}}" wx:for-item="term" wx:key="index">
+    <view wx:if="{{term.top}}" class="fraction">
+      <view class="numerator"><block wx:for="{{term.top}}" wx:key="index"><template is="symbol" data="{{part:item}}"/></block></view>
+      <view><block wx:for="{{term.bottom}}" wx:key="index"><template is="symbol" data="{{part:item}}"/></block></view>
+    </view>
+    <block wx:else><template is="symbol" data="{{part:term}}"/></block>
+  </block>
+</template>
+<view class="page-shell">
+  <view class="toolbar"><text>速背版 · 28 组必背公式</text><button bindtap="openPDF">原版 PDF ↗</button></view>
+  <button wx:if="{{error}}" bindtap="onLoad">资料加载失败，点击重试</button>
+  <block wx:elif="{{group}}">
+    <view class="topics"><button wx:for="{{labels}}" wx:key="*this" class="{{current === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="jump">{{item}}</button></view>
+    <view class="intro"><view class="title">{{group.title}}</view>{{group.note}}</view>
+    <view class="topic" wx:for="{{group.sections}}" wx:key="name">
+      <view class="name">{{item.name}}</view>
+      <block wx:for="{{item.blocks}}" wx:for-item="block" wx:key="index">
+        <image wx:if="{{block.graph}}" mode="widthFix" src="{{block.graph}}"/>
+        <view wx:elif="{{block.label}}" class="tag">{{block.label}}</view>
+        <view wx:elif="{{block.grid}}" class="grid">
+          <view class="row" wx:for="{{block.grid}}" wx:for-item="row" wx:key="index">
+            <view wx:for="{{row}}" wx:for-item="cell" wx:key="index"><template is="formula" data="{{parts:cell}}"/></view>
+          </view>
+        </view>
+        <view wx:else class="line"><template is="formula" data="{{parts:block.line}}"/></view>
+      </block>
+    </view>
+    <view class="actions"><button disabled="{{!current}}" bindtap="previous">上一章</button><text>{{current+1}} / {{labels.length}}</text><button disabled="{{current+1 === labels.length}}" bindtap="next">下一章</button></view>
+  </block>
+  <view wx:else>正在加载公式…</view>
+</view>
