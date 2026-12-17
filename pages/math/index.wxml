@@ -12,13 +12,14 @@
   </block>
 </template>
 <view class="page-shell">
-  <view class="toolbar"><text>速背版 · 28 组必背公式</text><button bindtap="openPDF">原版 PDF ↗</button></view>
+  <view class="toolbar"><text>红字增补版 · 12 章</text><button bindtap="openPDF">原版 PDF ↗</button></view>
   <button wx:if="{{error}}" bindtap="onLoad">资料加载失败，点击重试</button>
   <block wx:elif="{{group}}">
-    <view class="topics"><button wx:for="{{labels}}" wx:key="*this" class="{{current === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="jump">{{item}}</button></view>
+    <view class="topics"><block wx:for="{{labels}}" wx:key="*this"><view wx:if="{{index === 0 || index === 6}}" class="group-label">{{index === 0 ? "基础公式与速查" : "密押 50 题 · 增补"}}</view><button class="{{current === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="jump">{{item}}</button></block></view>
     <view class="intro"><view class="title">{{group.title}}</view>{{group.note}}</view>
     <view class="topic" wx:for="{{group.sections}}" wx:key="name">
       <view class="name">{{item.name}}</view>
+      <view class="ref" wx:if="{{item.ref}}">{{item.ref}}</view>
       <block wx:for="{{item.blocks}}" wx:for-item="block" wx:key="index">
         <image wx:if="{{block.graph}}" mode="widthFix" src="{{block.graph}}"/>
         <view wx:elif="{{block.label}}" class="tag">{{block.label}}</view>
@@ -27,7 +28,7 @@
             <view wx:for="{{row}}" wx:for-item="cell" wx:key="index"><template is="formula" data="{{parts:cell}}"/></view>
           </view>
         </view>
-        <view wx:else class="line"><template is="formula" data="{{parts:block.line}}"/></view>
+        <view wx:else class="line {{block.emphasis || ''}}"><template is="formula" data="{{parts:block.line}}"/></view>
       </block>
     </view>
     <view class="actions"><button disabled="{{!current}}" bindtap="previous">上一章</button><text>{{current+1}} / {{labels.length}}</text><button disabled="{{current+1 === labels.length}}" bindtap="next">下一章</button></view>
