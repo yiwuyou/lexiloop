@@ -1,7 +1,7 @@
 const openStudyPDF = require('../../utils/open-study-pdf');
 
 Page({
-  data: { current: 0, labels: ['图像最值', '平方根', '指数对数', '代数应用', '数列几何', '解析统计', '立方和差', '函数不等式', '几何最值', '整数数列', '计数概率', '应用统计'], error: false },
+  data: { current: 0, labels: ['图像最值', '平方根', '指数对数', '代数应用', '数列几何', '解析统计', '均值不等式', '绝对值不等式', '立方和差', '函数不等式', '几何最值', '整数数列', '计数概率', '应用统计'], error: false },
   onShow() {
     const bar = this.getTabBar && this.getTabBar();
     if (bar) bar.setData({ selected: 3 });

@@ -14,8 +14,11 @@
 image { display:block; width:85%; margin:14rpx auto; }
 .fraction { display:inline-block; vertical-align:middle; text-align:center; line-height:1.55; margin:6rpx; white-space:nowrap; }
 .numerator { border-bottom:1px solid currentColor; }
-.radical { white-space:nowrap; }
-.overline { border-top:1px solid currentColor; }
+.topics .wide { width:49%; }
+/* One continuous stroke, clipped to the width of the radicand. */
+.radical { display:inline-block; position:relative; white-space:nowrap; vertical-align:baseline; padding:0 .09em 0 .68em; line-height:1.32; color:#172019; background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAwIiBoZWlnaHQ9IjEyNCIgdmlld0JveD0iMCAwIDI0MDAgMTI0Ij48cGF0aCBkPSJNMiA3MkwxNyA2NEwzMyAxMTFMNjIgNUgyNDAwIiBzdHJva2U9IiMxNzIwMTkiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+PC9zdmc+") left top / 24em 1.24em no-repeat; }
+.indexed { margin-left:.16em; }
+.degree { position:absolute; left:-.12em; top:0; font-size:.58em; line-height:1; }
 .sup,.sub { font-size:.75em; line-height:0; }
 .sup { vertical-align:super; }
 .sub { vertical-align:sub; }
@@ -29,6 +32,6 @@ image { display:block; width:85%; margin:14rpx auto; }
 .actions { padding:8rpx 0 32rpx; }
 
 .group-label { width:100%; margin:6rpx 0 14rpx; font-size:26rpx; font-weight:600; color:var(--muted); }
-.group-label:nth-child(8),.ref,.key { color:#a04320; }
+.group-label:nth-child(8),.group-label:nth-child(11),.ref,.key { color:#a04320; }
 .ref { font-size:26rpx; margin:-4rpx 0 18rpx; }
 .band { background:var(--soft); color:var(--main-strong); padding:16rpx; border-radius:12rpx; font-weight:600; }

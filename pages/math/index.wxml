@@ -1,5 +1,5 @@
 <template name="symbol">
-  <text wx:if="{{part.k === 'sqrt'}}" class="radical">√<text class="overline">{{part.v}}</text></text>
+  <view wx:if="{{part.k === 'sqrt'}}" class="radical {{part.degree ? 'indexed' : ''}}"><text wx:if="{{part.degree}}" class="degree">{{part.degree}}</text>{{part.v}}</view>
   <text wx:else class="{{part.k}}">{{part.v}}</text>
 </template>
 <template name="formula">
@@ -12,10 +12,10 @@
   </block>
 </template>
 <view class="page-shell">
-  <view class="toolbar"><text>红字增补版 · 12 章</text><button bindtap="openPDF">原版 PDF ↗</button></view>
+  <view class="toolbar"><text>不等式整合版 · 14 章</text><button bindtap="openPDF">原版 PDF ↗</button></view>
   <button wx:if="{{error}}" bindtap="onLoad">资料加载失败，点击重试</button>
   <block wx:elif="{{group}}">
-    <view class="topics"><block wx:for="{{labels}}" wx:key="*this"><view wx:if="{{index === 0 || index === 6}}" class="group-label">{{index === 0 ? "基础公式与速查" : "密押 50 题 · 增补"}}</view><button class="{{current === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="jump">{{item}}</button></block></view>
+    <view class="topics"><block wx:for="{{labels}}" wx:key="*this"><view wx:if="{{index === 0 || index === 6 || index === 8}}" class="group-label">{{index === 0 ? "基础公式与速查" : index === 6 ? "不等式专题" : "密押 50 题 · 增补"}}</view><button class="{{index === 6 || index === 7 ? 'wide' : ''}} {{current === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="jump">{{item}}</button></block></view>
     <view class="intro"><view class="title">{{group.title}}</view>{{group.note}}</view>
     <view class="topic" wx:for="{{group.sections}}" wx:key="name">
       <view class="name">{{item.name}}</view>
