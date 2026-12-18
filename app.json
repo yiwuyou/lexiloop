@@ -46,6 +46,7 @@
     ]
   },
   "subPackages": [
+    {"name":"math-original","root":"math-original","pages":["index"]},
     {"name":"math-data","root":"math-data","pages":["index"]},
     {"name":"root-data","root":"root-data","pages":["index"]},
     {"name":"essay-original","root":"essay-original","pages":["index"]},
