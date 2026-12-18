@@ -1,1 +1,5 @@
+<view class="books">
+  <button class="{{book === 0 ? 'selected' : ''}}" bindtap="switchBook" data-book="0">考前背诵</button>
+  <button class="{{book === 1 ? 'selected' : ''}}" bindtap="switchBook" data-book="1">十年真题</button>
+</view>
 <include src="../../components/writing-reader/view.wxml" />

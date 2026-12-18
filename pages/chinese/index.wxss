@@ -1,1 +1,4 @@
 @import "../../components/writing-reader/view.wxss";
+.books { display:flex; margin:24rpx 24rpx 0; background:#e5ede6; border-radius:18rpx; padding:6rpx; }
+.books button { flex:1; background:transparent; color:var(--main-strong); padding:14rpx; line-height:1.45; font-size:30rpx; }
+.books .selected { color:white; background:var(--main-strong); border-radius:14rpx; }

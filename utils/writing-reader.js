@@ -13,8 +13,8 @@ module.exports = function reader({ pack, tab, edition, titles, load, loadPDF }) 
       catch (_) { this.setData({ error: true }); }
     },
     show(number) {
-      const page = Math.min(count, Math.max(1, number));
-      this.setData({ page, error: false, src: this.files ? '/' + pack + '/' + this.files[page - 1] : '' });
+      const page = Math.min(this.data.count, Math.max(1, number));
+      this.setData({ page, error: false, src: this.files ? '/' + pack + '/' + this.files[(this.data.offset || 0) + page - 1] : '' });
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     },
     previous() { this.show(this.data.page - 1); },

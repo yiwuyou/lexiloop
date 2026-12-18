@@ -1,1 +1,1 @@
-module.exports = ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg", "page-9.jpg", "page-10.jpg", "page-11.jpg", "page-12.jpg", "page-13.jpg"];
+module.exports = ["review-1.jpg", "review-2.jpg", "review-3.jpg", "review-4.jpg", "review-5.jpg", "review-6.jpg", "page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg", "page-9.jpg", "page-10.jpg", "page-11.jpg", "page-12.jpg", "page-13.jpg"];
