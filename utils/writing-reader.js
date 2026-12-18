@@ -1,6 +1,7 @@
-module.exports = function reader({ pack, tab, edition, count, load, loadPDF }) {
+module.exports = function reader({ pack, tab, edition, titles, load, loadPDF }) {
+  const count = titles.length;
   return {
-    data: { edition, count, labels: Array.from({ length: count }, (_, i) => '第 ' + (i + 1) + ' 页'), page: 1, src: '', error: false },
+    data: { edition, count, labels: titles.map((title, i) => (i + 1) + ' · ' + title), page: 1, src: '', error: false },
     onLoad() { this.retry(); },
     onShow() {
       const bar = this.getTabBar && this.getTabBar();
